@@ -7,52 +7,96 @@ Edit Student
 {% block content %}
 
 <div class="row justify-content-center">
-    <div class="col-md-8">
+    <div class="col-lg-8 col-xl-7">
 
-        <div class="card shadow">
+        <!-- Page Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="aiews-page-icon">
+                <i class="bi bi-person-gear"></i>
+            </div>
+            <div>
+                <h4 class="mb-0 fw-bold">
+                    Edit Student
+                </h4>
+                <p class="text-muted mb-0 small">
+                    Update this student's profile information
+                </p>
+            </div>
+        </div>
 
-            <div class="card-header bg-warning text-dark">
-                <h3 class="mb-0">Edit Student</h3>
+        <div class="card shadow-sm">
+
+            <div class="card-header aiews-form-header">
+                <h5 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-person-vcard"></i>
+                    Student Details
+                </h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 <form method="POST">
 
                     {{ form.hidden_tag() }}
 
-                    <div class="mb-3">
-                        {{ form.roll_no.label(class="form-label") }}
-                        {{ form.roll_no(class="form-control") }}
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-hash me-1 text-primary"></i>
+                                {{ form.roll_no.label.text }}
+                            </label>
+                            {{ form.roll_no(class="form-control") }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-person me-1 text-primary"></i>
+                                {{ form.name.label.text }}
+                            </label>
+                            {{ form.name(class="form-control") }}
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-diagram-3 me-1 text-primary"></i>
+                                {{ form.branch.label.text }}
+                            </label>
+                            {{ form.branch(class="form-control") }}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-calendar3 me-1 text-primary"></i>
+                                {{ form.year.label.text }}
+                            </label>
+                            {{ form.year(class="form-control") }}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-collection me-1 text-primary"></i>
+                                {{ form.section.label.text }}
+                            </label>
+                            {{ form.section(class="form-control") }}
+                        </div>
+
                     </div>
 
                     <div class="mb-3">
-                        {{ form.name.label(class="form-label") }}
-                        {{ form.name(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.branch.label(class="form-label") }}
-                        {{ form.branch(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.year.label(class="form-label") }}
-                        {{ form.year(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.section.label(class="form-label") }}
-                        {{ form.section(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.cgpa.label(class="form-label") }}
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-award me-1 text-primary"></i>
+                            {{ form.cgpa.label.text }}
+                        </label>
                         {{ form.cgpa(class="form-control") }}
                     </div>
 
-                    <div class="d-grid">
-                        {{ form.submit(class="btn btn-warning btn-lg") }}
+                    <div class="d-grid mt-4">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
                     </div>
 
                 </form>
@@ -63,5 +107,27 @@ Edit Student
 
     </div>
 </div>
+
+<style>
+
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+    .aiews-form-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
+    }
+
+</style>
 
 {% endblock %}

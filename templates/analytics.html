@@ -1,9 +1,41 @@
 {% extends 'base.html' %}
 
+{% block title %}
+Prediction Analytics
+{% endblock %}
+
 {% block content %}
 
-<h2>Prediction Analytics</h2>
+<div class="d-flex align-items-center gap-3 mb-4">
+    <div class="aiews-page-icon">
+        <i class="bi bi-bar-chart-line-fill"></i>
+    </div>
+    <div>
+        <h2 class="mb-0 fw-bold">
+            Prediction Analytics
+        </h2>
+        <p class="text-muted mb-0 small">
+            Insights and trends from the AI failure prediction model
+        </p>
+    </div>
+</div>
 
+<style>
 
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+</style>
 
 {% endblock %}

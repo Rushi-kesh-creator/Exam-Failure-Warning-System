@@ -6,34 +6,83 @@ Students
 
 {% block content %}
 
-<div class="container mt-4">
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
 
-    <div class="card shadow">
-        <div class="card-body">
+    <div class="d-flex align-items-center gap-3">
+        <div class="aiews-page-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div>
+            <h2 class="mb-0 fw-bold">
+                Students List
+            </h2>
+            <p class="text-muted mb-0">
+                Manage all registered student records
+            </p>
+        </div>
+    </div>
 
-            <h2 class="mb-4">Students List</h2>
+</div>
 
-            <!-- Search Box -->
-            <form method="GET" class="mb-3">
+<div class="card shadow-sm">
 
-                <input type="text"
-                       name="search"
-                       class="form-control"
-                       placeholder="Search student by name">
+    <div class="card-header aiews-form-header">
 
-            </form>
+        <form method="GET" class="row g-2 align-items-center">
 
-            <table class="table table-striped table-hover table-bordered">
+            <div class="col-sm-8 col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text"
+                           name="search"
+                           class="form-control border-start-0"
+                           placeholder="Search student by name">
+                </div>
+            </div>
+
+            <div class="col-sm-4 col-md-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
 
                 <thead>
                     <tr>
-                        <th>Roll No</th>
-                        <th>Name</th>
-                        <th>Branch</th>
-                        <th>Year</th>
-                        <th>Section</th>
-                        <th>CGPA</th>
-                        <th>Actions</th>
+                        <th class="ps-4">
+                            Roll No
+                        </th>
+                        <th>
+                            Name
+                        </th>
+                        <th>
+                            Branch
+                        </th>
+                        <th>
+                            Year
+                        </th>
+                        <th>
+                            Section
+                        </th>
+                        <th>
+                            CGPA
+                        </th>
+                        <th class="pe-4">
+                            Actions
+                        </th>
                     </tr>
                 </thead>
 
@@ -41,24 +90,44 @@ Students
 
                     {% for student in students %}
                     <tr>
-                        <td>{{ student.roll_no }}</td>
-                        <td>{{ student.name }}</td>
-                        <td>{{ student.branch }}</td>
-                        <td>{{ student.year }}</td>
-                        <td>{{ student.section }}</td>
-                        <td>{{ student.cgpa }}</td>
-
+                        <td class="ps-4">
+                            {{ student.roll_no }}
+                        </td>
+                        <td class="fw-semibold">
+                            {{ student.name }}
+                        </td>
                         <td>
-                            <a href="{{ url_for('edit_student', student_id=student.id) }}"
-                               class="btn btn-warning btn-sm">
-                                Edit
-                            </a>
+                            {{ student.branch }}
+                        </td>
+                        <td>
+                            {{ student.year }}
+                        </td>
+                        <td>
+                            {{ student.section }}
+                        </td>
+                        <td>
+                            {{ student.cgpa }}
+                        </td>
 
-                            <a href="{{ url_for('delete_student', student_id=student.id) }}"
-                               class="btn btn-danger btn-sm"
-                               onclick="return confirm('Are you sure you want to delete this student?')">
-                                Delete
-                            </a>
+                        <td class="pe-4">
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{{ url_for('edit_student', student_id=student.id) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+
+                                <a href="{{ url_for('delete_student', student_id=student.id) }}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this student?')">
+                                    <i class="bi bi-trash3"></i>
+                                    Delete
+                                </a>
+
+                            </div>
+
                         </td>
                     </tr>
                     {% endfor %}
@@ -68,8 +137,31 @@ Students
             </table>
 
         </div>
+
     </div>
 
 </div>
+
+<style>
+
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+    .aiews-form-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
+    }
+
+</style>
 
 {% endblock %}

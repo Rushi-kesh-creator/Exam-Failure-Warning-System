@@ -6,53 +6,153 @@ Subject Records
 
 {% block content %}
 
-<div class="container mt-4">
+<!-- Page Header -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <div class="aiews-page-icon">
+        <i class="bi bi-clipboard-data-fill"></i>
+    </div>
+    <div>
+        <h2 class="mb-0 fw-bold">
+            Subject Records
+        </h2>
+        <p class="text-muted mb-0">
+            View, predict, and manage student subject performance
+        </p>
+    </div>
+</div>
 
-    <h2>Subject Records</h2>
+<div class="card shadow-sm">
 
-    <table class="table table-bordered">
+    <div class="card-header aiews-form-header">
+        <h5 class="mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-table"></i>
+            All Records
+        </h5>
+    </div>
 
-        <thead>
-            <tr>
-                <th>Student</th>
-                <th>Subject</th>
-                <th>Attendance</th>
-                <th>Assignment1</th>
-                <th>Assignment2</th>
-                <th>Mid1</th>
-                <th>Mid2</th>
-                <th>Internal Marks</th>
-                <th>Prediction</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    <div class="card-body p-0">
 
-        <tbody>
+        <div class="table-responsive">
 
-            {% for record in records %}
-            <tr>
-                <td>{{ record.student.name }}</td>
-                <td>{{ record.subject.subject_name }}</td>
-                <td>{{ record.attendance }}</td>
-                <td>{{ record.assignment1 }}</td>
-                <td>{{ record.assignment2 }}</td>
-                <td>{{ record.mid1 }}</td>
-                <td>{{ record.mid2 }}</td>
-                <td>{{ record.internal_marks }}</td>
-                <td>
-                    <a href="{{ url_for('predict_student',record_id=record.id) }}"class="btn btn-danger btn-sm">Predict</a>
-                </td>
-                <td>
-                    <a href="{{ url_for('edit_record', record_id=record.id) }}"class="btn btn-warning btn-sm">Edit</a>
-                    <a href="{{ url_for('delete_record', record_id=record.id) }}"class="btn btn-danger btn-sm">Delete</a>
-                </td>
-            </tr>
-            {% endfor %}
+            <table class="table table-hover align-middle mb-0">
 
-        </tbody>
+                <thead>
+                    <tr>
+                        <th class="ps-4">
+                            Student
+                        </th>
+                        <th>
+                            Subject
+                        </th>
+                        <th>
+                            Attendance
+                        </th>
+                        <th>
+                            Assignment1
+                        </th>
+                        <th>
+                            Assignment2
+                        </th>
+                        <th>
+                            Mid1
+                        </th>
+                        <th>
+                            Mid2
+                        </th>
+                        <th>
+                            Internal Marks
+                        </th>
+                        <th>
+                            Prediction
+                        </th>
+                        <th class="pe-4">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
 
-    </table>
+                <tbody>
+
+                    {% for record in records %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">
+                            {{ record.student.name }}
+                        </td>
+                        <td>
+                            {{ record.subject.subject_name }}
+                        </td>
+                        <td>
+                            {{ record.attendance }}
+                        </td>
+                        <td>
+                            {{ record.assignment1 }}
+                        </td>
+                        <td>
+                            {{ record.assignment2 }}
+                        </td>
+                        <td>
+                            {{ record.mid1 }}
+                        </td>
+                        <td>
+                            {{ record.mid2 }}
+                        </td>
+                        <td>
+                            {{ record.internal_marks }}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('predict_student',record_id=record.id) }}"
+                               class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-robot"></i>
+                                Predict
+                            </a>
+                        </td>
+                        <td class="pe-4">
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('edit_record', record_id=record.id) }}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+                                </a>
+                                <a href="{{ url_for('delete_record', record_id=record.id) }}"
+                                   class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash3"></i>
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
 
 </div>
+
+<style>
+
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+    .aiews-form-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
+    }
+
+</style>
 
 {% endblock %}

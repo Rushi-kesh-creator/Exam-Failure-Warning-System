@@ -1,36 +1,114 @@
 {% extends 'base.html' %}
 
+{% block title %}
+Prediction History
+{% endblock %}
+
 {% block content %}
 
-<div class="container mt-4">
+<!-- Page Header -->
+<div class="d-flex align-items-center gap-3 mb-4">
+    <div class="aiews-page-icon">
+        <i class="bi bi-graph-up-arrow"></i>
+    </div>
+    <div>
+        <h2 class="mb-0 fw-bold">
+            Prediction History
+        </h2>
+        <p class="text-muted mb-0">
+            Full log of AI-generated exam risk predictions
+        </p>
+    </div>
+</div>
 
-<h2>Prediction History</h2>
+<div class="card shadow-sm">
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Student</th>
-            <th>Roll No</th>
-            <th>Subject</th>
-            <th>Result</th>
-            <th>Risk Level</th>
-            <th>Confidence</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for p in predictions %}
-        <tr>
-            <td>{{ p.student.name }}</td>
-            <td>{{ p.student.roll_no }}</td>
-            <td>{{ p.subject.subject_name }}</td>
-            <td>{{ p.predicted_result }}</td>
-            <td>{{ p.risk_level }}</td>
-            <td>{{ p.confidence }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="card-header aiews-form-header">
+        <h5 class="mb-0 d-flex align-items-center gap-2">
+            <i class="bi bi-table"></i>
+            All Predictions
+        </h5>
+    </div>
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">
+                            Student
+                        </th>
+                        <th>
+                            Roll No
+                        </th>
+                        <th>
+                            Subject
+                        </th>
+                        <th>
+                            Result
+                        </th>
+                        <th>
+                            Risk Level
+                        </th>
+                        <th class="pe-4">
+                            Confidence
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in predictions %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">
+                            {{ p.student.name }}
+                        </td>
+                        <td>
+                            {{ p.student.roll_no }}
+                        </td>
+                        <td>
+                            {{ p.subject.subject_name }}
+                        </td>
+                        <td>
+                            {{ p.predicted_result }}
+                        </td>
+                        <td>
+                            {{ p.risk_level }}
+                        </td>
+                        <td class="pe-4">
+                            {{ p.confidence }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
 
 </div>
+
+<style>
+
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+    .aiews-form-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
+    }
+
+</style>
 
 {% endblock %}

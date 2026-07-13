@@ -1,53 +1,54 @@
 {% extends 'base.html' %}
 
 {% block title %}
-Edit Subject Record
+Add Subject
 {% endblock %}
 
 {% block content %}
 
 <div class="row justify-content-center">
-    <div class="col-md-8">
+    <div class="col-lg-6 col-xl-5">
 
-        <div class="card shadow">
+        <!-- Page Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="aiews-page-icon">
+                <i class="bi bi-book-fill"></i>
+            </div>
+            <div>
+                <h4 class="mb-0 fw-bold">
+                    Add Subject
+                </h4>
+                <p class="text-muted mb-0 small">
+                    Create a new subject for record tracking
+                </p>
+            </div>
+        </div>
 
-            <div class="card-header bg-warning text-dark">
-                <h3 class="mb-0">Edit Subject Record</h3>
+        <div class="card shadow-sm">
+
+            <div class="card-header aiews-form-header">
+                <h5 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-bookmark"></i>
+                    Subject Details
+                </h5>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 <form method="POST">
 
                     {{ form.hidden_tag() }}
 
                     <div class="mb-3">
-                        {{ form.attendance.label(class="form-label") }}
-                        {{ form.attendance(class="form-control") }}
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag me-1 text-primary"></i>
+                            {{ form.subject_name.label.text }}
+                        </label>
+                        {{ form.subject_name(class="form-control") }}
                     </div>
 
-                    <div class="mb-3">
-                        {{ form.assignment1.label(class="form-label") }}
-                        {{ form.assignment1(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.assignment2.label(class="form-label") }}
-                        {{ form.assignment2(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.mid1.label(class="form-label") }}
-                        {{ form.mid1(class="form-control") }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form.mid2.label(class="form-label") }}
-                        {{ form.mid2(class="form-control") }}
-                    </div>
-
-                    <div class="d-grid">
-                        {{ form.submit(class="btn btn-warning btn-lg") }}
+                    <div class="d-grid mt-4">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
                     </div>
 
                 </form>
@@ -58,5 +59,27 @@ Edit Subject Record
 
     </div>
 </div>
+
+<style>
+
+    .aiews-page-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
+        color: #fff;
+        font-size: 1.4rem;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        flex-shrink: 0;
+    }
+
+    .aiews-form-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
+    }
+
+</style>
 
 {% endblock %}
