@@ -1,7 +1,15 @@
+
+.vscode/
+.idea/
+# Environment and Python
+.env
 venv/
 __pycache__/
 *.pyc
 instance/
-.vscode/
-.idea/
-.env
+
+# Development utilities
+test_gemini.py
+create_student_accounts.py
+migrate_data.py
+migration_config.py

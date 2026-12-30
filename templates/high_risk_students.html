@@ -1,117 +1,146 @@
 {% extends 'base.html' %}
 
-{% block title %}
-High Risk Students
-{% endblock %}
+{% block title %}High Risk Students{% endblock %}
 
 {% block content %}
-
 <!-- Page Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <div class="aiews-page-icon aiews-page-icon-danger">
-        <i class="bi bi-exclamation-triangle-fill"></i>
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon page-icon-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+        <div>
+            <h1 class="page-title">High-Risk Students</h1>
+            <p class="page-subtitle">Students flagged by the AI model as at high risk of failing</p>
+        </div>
     </div>
-    <div>
-        <h2 class="mb-0 fw-bold">
-            High Risk Students
-        </h2>
-        <p class="text-muted mb-0">
-            Students flagged by the model as likely to fail
-        </p>
+
+    <div class="d-flex flex-wrap gap-2">
+        <span class="ed-badge ed-badge-danger px-3 py-2">
+            <i class="bi bi-bell-fill"></i> {{ predictions|length }} Flagged
+        </span>
+        <a href="{{ url_for('export_predictions') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+            <i class="bi bi-download me-1"></i>Export CSV
+        </a>
     </div>
 </div>
 
-<div class="card shadow-sm">
-
-    <div class="card-header aiews-form-header-danger">
-        <h5 class="mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-clipboard-x"></i>
-            At-Risk List
-        </h5>
+{% if predictions %}
+<div class="ed-card p-3 px-4 mb-4 d-flex align-items-center gap-3"
+     style="background: #fef2f2; border-color: #fecaca; border-left: 4px solid #dc2626;">
+    <i class="bi bi-info-circle-fill text-danger fs-5 flex-shrink-0"></i>
+    <div class="small" style="color: #991b1b;">
+        These predictions indicate elevated risk of exam failure based on internal marks, attendance, and CGPA. Early intervention and academic counseling are recommended.
     </div>
+</div>
+{% endif %}
 
-    <div class="card-body p-0">
-
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0">
-
-                <thead>
-                    <tr>
-                        <th class="ps-4">
-                            Student
-                        </th>
-                        <th>
-                            Roll No
-                        </th>
-                        <th>
-                            Subject
-                        </th>
-                        <th>
-                            Risk Level
-                        </th>
-                        <th class="pe-4">
-                            Result
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for prediction in predictions %}
-                    <tr>
-                        <td class="ps-4 fw-semibold">
-                            {{ prediction.student.name }}
-                        </td>
-                        <td>
-                            {{ prediction.student.roll_no }}
-                        </td>
-                        <td>
-                            {{ prediction.subject.subject_name }}
-                        </td>
-                        <td>
-                            {{ prediction.risk_level }}
-                        </td>
-                        <td class="pe-4">
-                            {{ prediction.predicted_result }}
-                        </td>
-                    </tr>
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
+<!-- At-Risk Table Card -->
+<div class="ed-card">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-exclamation text-danger"></i>
+            <span>At-Risk Roster</span>
         </div>
 
+        <div class="input-group input-group-sm" style="max-width: 280px;">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text"
+                   id="riskSearch"
+                   class="form-control border-start-0"
+                   placeholder="Search student, roll no, subject...">
+        </div>
     </div>
 
+    {% if predictions %}
+        <div class="ed-table-wrap">
+            <table class="ed-table" id="riskTable">
+                <thead>
+                    <tr>
+                        <th class="cell-primary">Student</th>
+                        <th>Roll No</th>
+                        <th>Subject</th>
+                        <th>Risk Level</th>
+                        <th>Result</th>
+                        <th class="cell-end">Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in predictions %}
+                        <tr data-search="{{ (prediction.student.name ~ ' ' ~ prediction.student.roll_no ~ ' ' ~ prediction.subject.subject_name)|lower }}">
+                            <td class="cell-primary">
+                                <div class="student-cell">
+                                    <span class="student-avatar student-avatar-danger">
+                                        {{ prediction.student.name[0] if prediction.student.name else 'S' }}
+                                    </span>
+                                    <span class="fw-semibold text-navy">{{ prediction.student.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="mono-chip">{{ prediction.student.roll_no }}</span>
+                            </td>
+                            <td>{{ prediction.subject.subject_name }}</td>
+                            <td>
+                                <span class="ed-badge ed-badge-danger">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> {{ prediction.risk_level }} RISK
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ed-badge {{ 'ed-badge-danger' if prediction.predicted_result == 'FAIL' else 'ed-badge-warning' }}">
+                                    <i class="bi bi-x-circle-fill"></i> {{ prediction.predicted_result }}
+                                </span>
+                            </td>
+                            <td class="cell-end">
+                                <div class="d-flex align-items-center gap-2" style="min-width: 130px;">
+                                    <div class="ed-progress flex-grow-1">
+                                        <div class="ed-progress-bar"
+                                             style="width: {{ prediction.confidence or 0 }}%; background-color: #dc2626;"></div>
+                                    </div>
+                                    <span class="small fw-semibold tabular-nums text-danger">{{ prediction.confidence }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div id="riskNoMatch" class="empty-state py-4 d-none">
+            <div class="empty-state-icon"><i class="bi bi-search"></i></div>
+            <div class="empty-state-title">No matching students</div>
+            <p class="empty-state-text">Try a different name, roll number, or subject.</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon" style="background: var(--ed-success-soft); color: var(--ed-success);">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div class="empty-state-title">No high-risk students flagged</div>
+            <p class="empty-state-text">Great news! None of the current AI predictions are marked as high risk.</p>
+        </div>
+    {% endif %}
 </div>
+{% endblock %}
 
-<style>
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('riskSearch');
+    const rows = document.querySelectorAll('#riskTable tbody tr');
+    const noMatch = document.getElementById('riskNoMatch');
+    if (!input || !rows.length) return;
 
-    .aiews-page-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-size: 1.4rem;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        flex-shrink: 0;
-    }
-
-    .aiews-page-icon-danger {
-        background: linear-gradient(135deg, #dc2626, #f87171);
-        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
-    }
-
-    .aiews-form-header-danger {
-        background: linear-gradient(135deg, rgba(220, 38, 38, 0.06), rgba(248, 113, 113, 0.03));
-    }
-
-</style>
-
+    input.addEventListener('input', function () {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach(function (row) {
+            const match = !q || (row.dataset.search || '').includes(q);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        if (noMatch) noMatch.classList.toggle('d-none', visible > 0);
+    });
+});
+</script>
 {% endblock %}

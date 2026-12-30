@@ -1,150 +1,191 @@
-# 🎓 AI-Based Exam Failure Early Warning System :-
-An AI-powered web application that helps educational institutions identify students who are at risk of failing examinations at an early stage. The system enables faculty members to manage student records, enter academic performance data, and leverage a Machine Learning model to predict whether a student is likely to **PASS** or **FAIL**.
-The application is developed using **Flask** for the backend, **PostgreSQL (Supabase)** as the cloud database, **SQLAlchemy** as the ORM, **Bootstrap** for the responsive user interface, and a **Random Forest Classifier** built with **Scikit-learn** for predictive analytics.
-The prediction model analyzes each student's academic performance based on:
-* **Internal Marks** (80% of the higher mid examination + 20% of the lower mid examination + Assignment Marks)
-* **Attendance Percentage**
-* **CGPA**
-Based on these inputs, the system predicts whether the student is likely to **PASS** or **FAIL**, allowing faculty to identify at-risk students early and provide timely academic support.
+# EduGuard AI – AI-Based Exam Failure Warning System
 
-## ✨ Features
-* 🔐 Secure Faculty Registration and Login Authentication
-* 👨‍🎓 Add, View, Update, and Delete Student Records
-* 📚 Manage Student Subject Information
-* 📝 Enter Student Academic Performance Data
-* 🤖 AI-based PASS/FAIL Prediction using a Random Forest Machine Learning model
-* 📊 Prediction based on Internal Marks, Attendance, and CGPA
-* 💾 Store Prediction Results in a PostgreSQL (Supabase) Database
-* 📜 View Prediction History
-* ⚠️ Identify Students at Risk of Failure
-* 📈 Faculty Dashboard with Student Management
-* 🎨 Responsive and User-Friendly Interface using Bootstrap
-* ☁️ Cloud Database Integration with Supabase
-* 🔒 Session Management using Flask-Login
+An intelligent academic monitoring and early-warning platform that uses Machine Learning to identify students at risk of academic failure and provides interactive AI-powered learning support.
 
-## 🛠️ Tech Stack
-### Backend
-* Flask
-* Flask-SQLAlchemy
-* Flask-Login
-* Flask-WTF
-### Database
-* PostgreSQL (Supabase)
-### Frontend
-* HTML5
-* CSS3
-* Bootstrap 5
-* Jinja2 Templates
-### Machine Learning
-* Scikit-learn
-* Random Forest Classifier
-* Pandas
-* NumPy
-* Joblib
-### Development Tools
-* Python 3.x
-* Visual Studio Code
+## Overview
 
-## 📁 Project Structure
+EduGuard AI is designed to help educational institutions identify academically at-risk students before their examinations.
+
+The platform combines Machine Learning, academic performance analytics, and AI-powered visual learning to support both faculty and students.
+
+## Key Features
+
+### 1. Faculty Dashboard
+- Manage student records and subjects.
+- Monitor attendance and internal marks.
+- View student academic performance.
+- Identify high-risk students.
+- Access prediction history and analytics.
+- Export prediction reports as CSV.
+
+### 2. Student Dashboard
+- View personal academic information.
+- Monitor attendance and internal marks.
+- Check academic performance predictions.
+- Access AI-powered learning resources.
+
+### 3. Machine Learning Prediction
+- Random Forest classification model.
+- Uses internal marks, attendance percentage, and CGPA.
+- Predicts PASS or FAIL.
+- Categorizes students into HIGH and LOW academic risk levels.
+
+### 4. AI Visual Learning Classroom
+An interactive learning environment powered by Gemini AI and Three.js.
+
+Features include:
+- AI-generated topic explanations.
+- Interactive 3D educational visualizations.
+- TCP Three-Way Handshake simulation.
+- OS CPU Scheduling simulations.
+- AI search algorithm visualizations.
+- K-Means clustering visualization.
+- Neural network visualization.
+- Python execution visualization.
+- Voice-based explanations.
+
+### 5. Academic Analytics
+- Performance monitoring.
+- Prediction history.
+- High-risk student identification.
+- Data visualization and CSV export.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend | Flask |
+| Frontend | HTML, CSS, JavaScript, Bootstrap |
+| Database | MySQL / PostgreSQL |
+| Machine Learning | Scikit-learn, Random Forest |
+| Data Processing | Pandas, NumPy |
+| Generative AI | Google Gemini API |
+| 3D Visualization | Three.js |
+| Authentication | Flask-Login, Flask-Bcrypt |
+| Deployment | Render |
+
+## Project Structure
+
+```text
 ExamFailureWarningSystem/
 │
-├── static/                     # CSS, JavaScript, Images
-├── templates/                  # HTML Templates
+├── app.py
+├── routes.py
+├── models.py
+├── config.py
+├── forms.py
+├── extensions.py
+├── requirements.txt
 │
-├── app.py                      # Application Entry Point
-├── models.py                   # Database Models
-├── routes.py                   # Application Routes
-├── forms.py                    # Flask-WTF Forms
-├── extensions.py               # Database & Login Manager
-├── train_model.py              # Machine Learning Model Training
-├── student_failure_model.pkl   # Trained Random Forest Model
-├── requirements.txt            # Project Dependencies
-├── README.md                   # Project Documentation
+├── ml/
+│   ├── generate_dataset.py
+│   ├── student_dataset.csv
+│   └── student_failure_model.pkl
 │
-└── instance/
+├── templates/
+│   ├── base.html
+│   ├── faculty_dashboard.html
+│   ├── student_dashboard.html
+│   ├── visual_classroom.html
+│   └── ...
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+│
+├── .gitignore
+└── README.md
+```
 
-## 🚀 Installation & Setup
-Follow these steps to run the project locally.
-### 1. Clone the Repository
-bash
-git clone https://github.com/<your-username>/ExamFailureWarningSystem.git
-### 2. Navigate to the Project Directory
-bash
-cd ExamFailureWarningSystem
-### 3. Create a Virtual Environment
-**Windows**
-bash
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Rushi-kesh-creator/Exam-Failure-Warning-System.git
+```
+
+### 2. Navigate to the project
+
+```bash
+cd Exam-Failure-Warning-System
+```
+
+### 3. Create a virtual environment
+
+```bash
 python -m venv venv
-### 4. Activate the Virtual Environment
-**Windows (Command Prompt)**
-bash
+```
+
+### 4. Activate the environment
+
+Windows:
+
+```powershell
 venv\Scripts\activate
+```
 
-**Windows (PowerShell)**
-powershell
-venv\Scripts\Activate.ps1
-### 5. Install Dependencies
+### 5. Install dependencies
+
+```bash
 pip install -r requirements.txt
-### 6. Configure Environment Variables
-Create a `.env` file in the project root and add the following:
-env
+```
+
+### 6. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
 SECRET_KEY=your_secret_key
-DATABASE_URL=your_supabase_postgresql_connection_string
-### 7. Run the Application
+DATABASE_URL=your_database_connection_string
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Configure your MySQL or PostgreSQL database before starting the application.
+
+### 7. Run the application
+
+```bash
 python app.py
-Open your browser and visit:
+```
+
+Open your browser:
+
+```text
 http://127.0.0.1:5000
+```
 
-## 📖 Usage
-1. Register as a faculty member.
-2. Log in using your faculty credentials.
-3. Add student details.
-4. Add subject information for each student.
-5. Enter academic details including:
+## Machine Learning Workflow
 
-   * Mid Examination Marks
-   * Assignment Marks
-   * Attendance Percentage
-   * CGPA
-6. Submit the form to generate a PASS/FAIL prediction.
-7. View the prediction history.
-8. Identify students who are at risk of failing and provide academic guidance.
+1. Collect student academic information.
+2. Calculate internal assessment marks.
+3. Process attendance, internal marks, and CGPA.
+4. Pass the input features to the trained Random Forest model.
+5. Generate PASS/FAIL predictions.
+6. Identify students requiring academic attention.
 
-## 🧠 Machine Learning Model
-The prediction module is powered by a **Random Forest Classifier** developed using **Scikit-learn**.
-### Input Features
-The model uses the following student performance indicators:
-* **Internal Marks**
-  * 80% of the Higher Mid Examination Marks
-  * 20% of the Lower Mid Examination Marks
-  * Assignment Marks
-* **Attendance Percentage**
-* **CGPA**
-### Prediction
-Based on these academic parameters, the model predicts whether a student is likely to:
-* ✅ PASS
-* ❌ FAIL
-The trained model is stored as:
-student_failure_model.pkl
-The Flask application loads this model using **Joblib** and performs real-time predictions whenever faculty members submit student academic data.
+## Project Objective
 
-## 🔮 Future Enhancements
-* Email notifications for students identified as at risk.
-* Data visualization dashboards using interactive charts.
-* Integration with Learning Management Systems (LMS).
-* Support for multiple machine learning algorithms and performance comparison.
-* Student portal to view academic progress and predictions.
-* Export prediction reports as PDF or Excel.
-* Improved analytics for faculty and administrators.
-* **Previous Question Paper Analysis:** Allow faculty to upload previous years' question papers and use AI/NLP techniques to identify frequently asked and important topics. Based on a student's predicted risk level, the system can recommend important questions and topics for focused exam preparation.
+The primary objective is to move from reactive academic evaluation to proactive academic intervention by identifying students who may need additional support.
 
-## 👨‍💻 Author
-**Sai RushiKesh Reddy Onteddu**
-* 🎓 B.Tech Student
-* 💡 Interested in Artificial Intelligence, Machine Learning, and Full-Stack Development
-* 📧 Email:rushikeshonteddu06@gmail.com
-* 💼 LinkedIn: https://linkedin.com/in/www.linkedin.com/in/onteddu-sai-rushikesh-reddy-393a16318
-* 🐙 GitHub: https://github.com/Rushi-kesh-creator
+## Future Enhancements
 
+- More advanced interactive 3D learning simulations.
+- Expanded academic performance analytics.
+- Additional intelligent learning features.
+- Improved prediction models using larger real-world datasets.
 
+## Developer
 
+**O. Sai Rushikesh Reddy**
+
+B.Tech – Computer Science and Engineering (AI & ML)
+
+Interests: Artificial Intelligence, Machine Learning, Data Science, and Full-Stack Development.
+
+---
+
+If you find this project interesting, consider giving the repository a ⭐.

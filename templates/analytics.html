@@ -1,41 +1,216 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Prediction Analytics
-{% endblock %}
+{% block title %}Prediction Analytics{% endblock %}
 
 {% block content %}
+{% set total_predictions = pass_count + fail_count %}
+{% set pass_rate = ((pass_count / total_predictions) * 100)|round(1) if total_predictions > 0 else 0 %}
+{% set fail_rate = ((fail_count / total_predictions) * 100)|round(1) if total_predictions > 0 else 0 %}
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <div class="aiews-page-icon">
-        <i class="bi bi-bar-chart-line-fill"></i>
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon page-icon-cyan">
+            <i class="bi bi-bar-chart-line-fill"></i>
+        </span>
+        <div>
+            <h1 class="page-title">Prediction Analytics</h1>
+            <p class="page-subtitle">Insights and PASS/FAIL distribution from the AI failure prediction model</p>
+        </div>
     </div>
-    <div>
-        <h2 class="mb-0 fw-bold">
-            Prediction Analytics
-        </h2>
-        <p class="text-muted mb-0 small">
-            Insights and trends from the AI failure prediction model
-        </p>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('predictions_page') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+            <i class="bi bi-clock-history me-1"></i>History
+        </a>
+        <a href="{{ url_for('export_predictions') }}" class="btn btn-primary btn-sm px-3 py-2">
+            <i class="bi bi-download me-1"></i>Export CSV
+        </a>
     </div>
 </div>
 
-<style>
+<!-- KPI Summary -->
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Total Predictions</div>
+                    <div class="stat-value">{{ total_predictions }}</div>
+                </div>
+                <span class="stat-icon stat-icon-primary"><i class="bi bi-cpu"></i></span>
+            </div>
+            <div class="stat-meta">All evaluated records</div>
+        </div>
+    </div>
 
-    .aiews-page-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
-        color: #fff;
-        font-size: 1.4rem;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        flex-shrink: 0;
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">PASS Count</div>
+                    <div class="stat-value text-success">{{ pass_count }}</div>
+                </div>
+                <span class="stat-icon stat-icon-success"><i class="bi bi-check-circle-fill"></i></span>
+            </div>
+            <div class="stat-meta">{{ pass_rate }}% of total predictions</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">FAIL Count</div>
+                    <div class="stat-value text-danger">{{ fail_count }}</div>
+                </div>
+                <span class="stat-icon stat-icon-danger"><i class="bi bi-x-circle-fill"></i></span>
+            </div>
+            <div class="stat-meta">{{ fail_rate }}% of total predictions</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Pass Rate</div>
+                    <div class="stat-value text-navy">{{ pass_rate }}%</div>
+                </div>
+                <span class="stat-icon stat-icon-cyan"><i class="bi bi-percent"></i></span>
+            </div>
+            <div class="stat-meta">
+                <div class="ed-progress">
+                    <div class="ed-progress-bar" style="width: {{ pass_rate }}%; background-color: var(--ed-success);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_predictions > 0 %}
+    <div class="row g-3 g-md-4">
+        <div class="col-lg-5">
+            <div class="ed-card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-pie-chart-fill text-primary"></i>
+                    <span>PASS vs FAIL Share</span>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <div class="chart-box-donut">
+                        <canvas id="analyticsPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ed-card h-100">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-bar-chart-fill text-primary"></i>
+                    <span>Prediction Volume Comparison</span>
+                </div>
+                <div class="card-body">
+                    <div class="chart-box" style="height: 280px;">
+                        <canvas id="analyticsBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="ed-card">
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-bar-chart"></i></div>
+            <div class="empty-state-title">No prediction analytics available yet</div>
+            <p class="empty-state-text mb-3">Once predictions are generated from Subject Records, interactive charts will appear here.</p>
+            <a href="{{ url_for('subject_records') }}" class="btn btn-primary btn-sm">
+                Go to Subject Records
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if (pass_count + fail_count) > 0 %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+
+    const passCount = {{ pass_count }};
+    const failCount = {{ fail_count }};
+
+    const pieCtx = document.getElementById('analyticsPieChart');
+    if (pieCtx) {
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['PASS', 'FAIL'],
+                datasets: [{
+                    data: [passCount, failCount],
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 16,
+                            font: { family: 'Inter', size: 12, weight: 600 },
+                            color: '#1e293b'
+                        }
+                    },
+                    tooltip: { backgroundColor: '#172554', padding: 10, cornerRadius: 8 }
+                }
+            }
+        });
     }
 
-</style>
-
+    const barCtx = document.getElementById('analyticsBarChart');
+    if (barCtx) {
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['PASS Predictions', 'FAIL Predictions'],
+                datasets: [{
+                    label: 'Count',
+                    data: [passCount, failCount],
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    borderRadius: 10,
+                    maxBarThickness: 72
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: '#64748b', font: { family: 'Inter', size: 11 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.18)' }
+                    },
+                    x: {
+                        ticks: { color: '#334155', font: { family: 'Inter', size: 12, weight: 600 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#172554', padding: 10, cornerRadius: 8 }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
 {% endblock %}

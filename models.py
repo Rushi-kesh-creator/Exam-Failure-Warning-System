@@ -10,6 +10,19 @@ class User(db.Model, UserMixin):
     password_hash = db.Column(db.String(200), nullable=False)
     role = db.Column(db.String(20), nullable=False)
 
+    # Student account relationship
+    student_id = db.Column(
+        db.Integer,
+        db.ForeignKey('student.id'),
+        nullable=True,
+        unique=True
+    )
+
+    student = db.relationship(
+        'Student',
+        backref=db.backref('user_account', uselist=False)
+    )
+
     @property
     def password(self):
         raise AttributeError("Password is not readable")

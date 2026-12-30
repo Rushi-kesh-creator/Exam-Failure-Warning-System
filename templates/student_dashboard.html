@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+{# Compute average internal marks strictly from existing subject_records #}
+{% set stats = namespace(total_internal=0, avg_internal=0) %}
+{% if subject_records %}
+    {% for r in subject_records %}
+        {% set stats.total_internal = stats.total_internal + r.internal_marks %}
+    {% endfor %}
+    {% set stats.avg_internal = (stats.total_internal / subject_records|length)|round(1) %}
+{% endif %}
+{% set latest_prediction = predictions[0] if predictions else None %}
+
+<!-- Welcome Header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon page-icon-cyan">
+            <i class="bi bi-mortarboard-fill"></i>
+        </span>
+        <div>
+            <h1 class="page-title">Welcome back, {{ student.name }}</h1>
+            <p class="page-subtitle d-flex flex-wrap align-items-center gap-2 mt-1">
+                <span class="mono-chip">{{ student.roll_no }}</span>
+                <span>{{ student.branch }}</span>
+                <span class="text-muted">·</span>
+                <span>Year {{ student.year }}, Section {{ student.section }}</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        {% if high_risk_count > 0 %}
+            <span class="ed-badge ed-badge-danger px-3 py-2">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                {{ high_risk_count }} High-Risk Alert{{ 's' if high_risk_count != 1 else '' }}
+            </span>
+        {% elif latest_prediction %}
+            <span class="ed-badge ed-badge-success px-3 py-2">
+                <i class="bi bi-shield-check"></i> On Track
+            </span>
+        {% else %}
+            <span class="ed-badge ed-badge-neutral px-3 py-2">
+                <i class="bi bi-clock"></i> No Predictions Yet
+            </span>
+        {% endif %}
+
+        <a href="{{ url_for('visual_classroom') }}" class="btn btn-navy btn-sm px-3 py-2">
+            <i class="bi bi-box me-1"></i> Visual Classroom
+        </a>
+    </div>
+</div>
+
+<!-- Key Statistics Cards -->
+<div class="row g-3 g-md-4 mb-4">
+
+    <!-- Attendance -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Average Attendance</div>
+                    <div class="stat-value">{{ average_attendance }}%</div>
+                </div>
+                <span class="stat-icon {{ 'stat-icon-success' if average_attendance >= 75 else ('stat-icon-warning' if average_attendance >= 60 else 'stat-icon-danger') }}">
+                    <i class="bi bi-calendar-check"></i>
+                </span>
+            </div>
+            <div class="stat-meta">
+                <div class="ed-progress mb-1">
+                    <div class="ed-progress-bar"
+                         style="width: {{ [average_attendance, 100]|min }}%; background-color: {{ '#16a34a' if average_attendance >= 75 else ('#f59e0b' if average_attendance >= 60 else '#dc2626') }};"></div>
+                </div>
+                <span>{{ subject_records|length }} enrolled subject{{ 's' if subject_records|length != 1 else '' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Internal Marks -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Avg. Internal Marks</div>
+                    <div class="stat-value">
+                        {% if subject_records %}{{ stats.avg_internal }}<span class="fs-6 text-muted fw-medium"> / 30</span>{% else %}N/A{% endif %}
+                    </div>
+                </div>
+                <span class="stat-icon stat-icon-primary">
+                    <i class="bi bi-journal-check"></i>
+                </span>
+            </div>
+            <div class="stat-meta">
+                {% if subject_records %}
+                    <div class="ed-progress mb-1">
+                        <div class="ed-progress-bar"
+                             style="width: {{ [(stats.avg_internal / 30 * 100)|round(0), 100]|min }}%; background-color: #2563eb;"></div>
+                    </div>
+                    <span>Calculated from assignments &amp; mids</span>
+                {% else %}
+                    <span>No subject marks added yet</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- CGPA -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">CGPA</div>
+                    <div class="stat-value">
+                        {% if student.cgpa is not none %}{{ student.cgpa }}<span class="fs-6 text-muted fw-medium"> / 10</span>{% else %}N/A{% endif %}
+                    </div>
+                </div>
+                <span class="stat-icon stat-icon-cyan">
+                    <i class="bi bi-award"></i>
+                </span>
+            </div>
+            <div class="stat-meta">
+                {% if student.cgpa is not none %}
+                    <div class="ed-progress mb-1">
+                        <div class="ed-progress-bar"
+                             style="width: {{ [student.cgpa * 10, 100]|min }}%; background-color: #06b6d4;"></div>
+                    </div>
+                    <span>Cumulative grade point average</span>
+                {% else %}
+                    <span>CGPA not recorded</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Prediction -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Latest Prediction</div>
+                    <div class="stat-value">
+                        {% if latest_prediction %}
+                            {% if latest_prediction.predicted_result == 'PASS' %}
+                                <span style="color: var(--ed-success);">PASS</span>
+                            {% else %}
+                                <span style="color: var(--ed-danger);">FAIL</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="fs-4 text-muted">Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="stat-icon {{ 'stat-icon-success' if latest_prediction and latest_prediction.predicted_result == 'PASS' else ('stat-icon-danger' if latest_prediction and latest_prediction.predicted_result == 'FAIL' else 'stat-icon-navy') }}">
+                    <i class="bi bi-cpu"></i>
+                </span>
+            </div>
+            <div class="stat-meta d-flex align-items-center justify-content-between gap-2">
+                {% if latest_prediction %}
+                    <span class="text-truncate" title="{{ latest_prediction.subject.subject_name }}">
+                        {{ latest_prediction.subject.subject_name }}
+                    </span>
+                    <span class="fw-semibold tabular-nums">
+                        {{ latest_prediction.confidence }}%
+                    </span>
+                {% else %}
+                    <span>Run a prediction below</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- AI Visual Learning Classroom Featured Card -->
+<div class="classroom-banner p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <span class="ed-badge mb-3" style="background: rgba(6, 182, 212, 0.22); color: #a5f3fc; border: 1px solid rgba(103, 232, 249, 0.35);">
+                <i class="bi bi-stars"></i> AI-Powered Learning
+            </span>
+
+            <h2 class="fw-bold text-white mb-2" style="font-size: clamp(1.4rem, 2.6vw, 1.95rem); letter-spacing: -0.02em;">
+                AI Visual Learning Classroom
+            </h2>
+
+            <p class="mb-3" style="color: rgba(255, 255, 255, 0.78); max-width: 580px;">
+                Explore complex computer science and engineering topics through interactive 3D models, step-by-step simulations, Gemini AI explanations, and voice narration.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <span class="ed-badge" style="background: rgba(255,255,255,0.12); color: #f8fafc;">
+                    <i class="bi bi-lightbulb"></i> AI Explanations
+                </span>
+                <span class="ed-badge" style="background: rgba(255,255,255,0.12); color: #f8fafc;">
+                    <i class="bi bi-box"></i> 3D Visualizations
+                </span>
+                <span class="ed-badge" style="background: rgba(255,255,255,0.12); color: #f8fafc;">
+                    <i class="bi bi-play-circle"></i> Simulations
+                </span>
+                <span class="ed-badge" style="background: rgba(255,255,255,0.12); color: #f8fafc;">
+                    <i class="bi bi-volume-up"></i> Voice Learning
+                </span>
+            </div>
+
+            <a href="{{ url_for('visual_classroom') }}" class="btn btn-cyan btn-lg px-4">
+                <i class="bi bi-arrow-right-circle-fill me-2"></i>Enter Visual Classroom
+            </a>
+        </div>
+
+        <div class="col-lg-4 text-center">
+            <div class="classroom-3d-cube-wrap" aria-hidden="true">
+                <div class="classroom-3d-cube">
+                    <div class="classroom-3d-face classroom-3d-front"><i class="bi bi-cpu"></i></div>
+                    <div class="classroom-3d-face classroom-3d-back"><i class="bi bi-diagram-3"></i></div>
+                    <div class="classroom-3d-face classroom-3d-right"><i class="bi bi-hdd-network"></i></div>
+                    <div class="classroom-3d-face classroom-3d-left"><i class="bi bi-code-slash"></i></div>
+                    <div class="classroom-3d-face classroom-3d-top"><i class="bi bi-layers"></i></div>
+                    <div class="classroom-3d-face classroom-3d-bottom"><i class="bi bi-stars"></i></div>
+                </div>
+            </div>
+            <div class="small fw-semibold mt-2" style="color: rgba(255, 255, 255, 0.8);">
+                Learn Beyond Textbooks
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Academic Performance Analytics -->
+<div id="performance" class="row g-3 g-md-4 mb-4">
+    <!-- Subject Marks Comparison Chart -->
+    <div class="col-lg-7">
+        <div class="ed-card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bar-chart-fill text-primary"></i>
+                    <span>Subject Marks Comparison</span>
+                </div>
+                <span class="ed-badge ed-badge-neutral">Out of 30</span>
+            </div>
+            <div class="card-body">
+                {% if subject_records %}
+                    <div class="chart-box" style="height: 260px;">
+                        <canvas id="studentMarksChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <div class="empty-state-icon"><i class="bi bi-bar-chart"></i></div>
+                        <div class="empty-state-title">No marks data yet</div>
+                        <p class="empty-state-text">Performance charts will appear automatically once your faculty adds subject records.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Progress Breakdown -->
+    <div class="col-lg-5">
+        <div class="ed-card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar2-check text-info"></i>
+                    <span>Attendance Progress</span>
+                </div>
+                <span class="ed-badge {{ 'ed-badge-success' if average_attendance >= 75 else ('ed-badge-warning' if average_attendance >= 60 else 'ed-badge-danger') }}">
+                    Avg {{ average_attendance }}%
+                </span>
+            </div>
+            <div class="card-body">
+                {% if subject_records %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for record in subject_records %}
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-semibold text-navy text-truncate pe-2">{{ record.subject.subject_name }}</span>
+                                    <span class="small fw-bold tabular-nums {{ 'text-success' if record.attendance >= 75 else ('text-warning' if record.attendance >= 60 else 'text-danger') }}">
+                                        {{ record.attendance }}%
+                                    </span>
+                                </div>
+                                <div class="ed-progress" style="height: 8px;">
+                                    <div class="ed-progress-bar"
+                                         style="width: {{ [record.attendance, 100]|min }}%; background-color: {{ '#16a34a' if record.attendance >= 75 else ('#f59e0b' if record.attendance >= 60 else '#dc2626') }};"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <div class="empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+                        <div class="empty-state-title">No attendance records</div>
+                        <p class="empty-state-text">Subject attendance progress will display here once enrolled.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- My Subjects Table -->
+<div class="ed-card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-journal-bookmark-fill text-primary"></i>
+            <span>My Subjects</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="ed-badge ed-badge-primary">{{ subject_records|length }} Subjects</span>
+            <span class="ed-badge ed-badge-neutral">{{ prediction_count }} Predictions</span>
+        </div>
+    </div>
+
+    {% if subject_records %}
+        <div class="ed-table-wrap">
+            <table class="ed-table">
+                <thead>
+                    <tr>
+                        <th class="cell-primary">Subject</th>
+                        <th>Attendance</th>
+                        <th>Assign 1</th>
+                        <th>Assign 2</th>
+                        <th>Mid 1</th>
+                        <th>Mid 2</th>
+                        <th>Internal</th>
+                        <th>Prediction</th>
+                        <th>Risk Level</th>
+                        <th class="cell-end text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in subject_records %}
+                        {% set subject_prediction = namespace(found=None) %}
+                        {% for prediction in predictions %}
+                            {% if prediction.subject_id == record.subject_id and subject_prediction.found is none %}
+                                {% set subject_prediction.found = prediction %}
+                            {% endif %}
+                        {% endfor %}
+                        <tr>
+                            <td class="cell-primary fw-semibold text-navy">
+                                {{ record.subject.subject_name }}
+                            </td>
+                            <td>
+                                <span class="tabular-nums fw-medium {{ 'text-success' if record.attendance >= 75 else ('text-warning' if record.attendance >= 60 else 'text-danger') }}">
+                                    {{ record.attendance }}%
+                                </span>
+                            </td>
+                            <td class="tabular-nums">{{ record.assignment1 }}</td>
+                            <td class="tabular-nums">{{ record.assignment2 }}</td>
+                            <td class="tabular-nums">{{ record.mid1 }}</td>
+                            <td class="tabular-nums">{{ record.mid2 }}</td>
+                            <td>
+                                <span class="fw-bold text-primary tabular-nums">{{ record.internal_marks }}</span>
+                                <span class="text-muted small">/30</span>
+                            </td>
+                            <td>
+                                {% if subject_prediction.found %}
+                                    {% if subject_prediction.found.predicted_result == "PASS" %}
+                                        <span class="ed-badge ed-badge-success">
+                                            <i class="bi bi-check-circle-fill"></i> PASS
+                                        </span>
+                                    {% else %}
+                                        <span class="ed-badge ed-badge-danger">
+                                            <i class="bi bi-x-circle-fill"></i> FAIL
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="ed-badge ed-badge-neutral">Not Predicted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if subject_prediction.found %}
+                                    {% if subject_prediction.found.risk_level == "HIGH" %}
+                                        <span class="ed-badge ed-badge-danger">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> HIGH
+                                        </span>
+                                    {% elif subject_prediction.found.risk_level == "MEDIUM" %}
+                                        <span class="ed-badge ed-badge-warning">
+                                            <i class="bi bi-exclamation-circle-fill"></i> MEDIUM
+                                        </span>
+                                    {% else %}
+                                        <span class="ed-badge ed-badge-success">
+                                            <i class="bi bi-shield-check"></i> LOW
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="cell-end text-end">
+                                <a href="{{ url_for('student_predict', record_id=record.id) }}"
+                                   class="btn btn-sm btn-primary text-nowrap">
+                                    <i class="bi bi-cpu me-1"></i>Predict Result
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-journal-x"></i></div>
+            <div class="empty-state-title">No subject records available</div>
+            <p class="empty-state-text">Your subject marks and attendance will appear here once your faculty adds them.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Prediction History -->
+<div id="prediction-history" class="ed-card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history text-primary"></i>
+            <span>Prediction History</span>
+        </div>
+        <span class="ed-badge ed-badge-neutral">{{ prediction_count }} Total</span>
+    </div>
+
+    {% if predictions %}
+        <div class="ed-table-wrap">
+            <table class="ed-table">
+                <thead>
+                    <tr>
+                        <th class="cell-primary">Subject</th>
+                        <th>Result</th>
+                        <th>Risk Level</th>
+                        <th>Confidence</th>
+                        <th class="cell-end">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in predictions %}
+                        <tr>
+                            <td class="cell-primary fw-semibold text-navy">
+                                {{ p.subject.subject_name }}
+                            </td>
+                            <td>
+                                {% if p.predicted_result == 'PASS' %}
+                                    <span class="ed-badge ed-badge-success">
+                                        <i class="bi bi-check-circle-fill"></i> PASS
+                                    </span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-danger">
+                                        <i class="bi bi-x-circle-fill"></i> FAIL
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.risk_level == 'HIGH' %}
+                                    <span class="ed-badge ed-badge-danger">HIGH RISK</span>
+                                {% elif p.risk_level == 'MEDIUM' %}
+                                    <span class="ed-badge ed-badge-warning">MEDIUM RISK</span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-success">LOW RISK</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2" style="min-width: 130px;">
+                                    <div class="ed-progress flex-grow-1">
+                                        <div class="ed-progress-bar"
+                                             style="width: {{ p.confidence or 0 }}%; background-color: {{ '#16a34a' if p.predicted_result == 'PASS' else '#dc2626' }};"></div>
+                                    </div>
+                                    <span class="small fw-semibold tabular-nums">{{ p.confidence }}%</span>
+                                </div>
+                            </td>
+                            <td class="cell-end small text-muted text-nowrap">
+                                {{ p.created_at.strftime('%d %b %Y, %H:%M') if p.created_at else '—' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state py-4">
+            <div class="empty-state-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="empty-state-title">No predictions recorded yet</div>
+            <p class="empty-state-text">Click <strong>Predict Result</strong> on any subject above to run an AI evaluation.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Info Banner -->
+<div class="ed-card p-3 p-md-4 d-flex align-items-start gap-3" style="background: #f0f9ff; border-color: #bae6fd;">
+    <span class="stat-icon stat-icon-cyan" style="width: 38px; height: 38px; font-size: 1.05rem;">
+        <i class="bi bi-info-circle-fill"></i>
+    </span>
+    <div>
+        <h6 class="fw-bold text-navy mb-1">About AI Prediction</h6>
+        <p class="small text-muted mb-0">
+            Click <strong>Predict Result</strong> to analyze your current marks, attendance, and CGPA using the machine learning model. Your academic records are read-only. Prediction results are estimates designed for early guidance and are not guaranteed final exam results.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if subject_records %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('studentMarksChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const labels = [
+        {% for record in subject_records %}
+            {{ record.subject.subject_name|tojson }}{{ ',' if not loop.last else '' }}
+        {% endfor %}
+    ];
+    const internalMarks = [
+        {% for record in subject_records %}
+            {{ record.internal_marks }}{{ ',' if not loop.last else '' }}
+        {% endfor %}
+    ];
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Internal Marks (/30)',
+                data: internalMarks,
+                backgroundColor: internalMarks.map(v => v >= 18 ? '#2563eb' : (v >= 12 ? '#f59e0b' : '#dc2626')),
+                borderRadius: 8,
+                maxBarThickness: 48
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 30,
+                    grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                    ticks: { color: '#64748b', font: { family: 'Inter', size: 11 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#334155', font: { family: 'Inter', size: 11, weight: 500 } }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#172554',
+                    padding: 10,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: (ctx) => `Internal Marks: ${ctx.parsed.y} / 30`
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

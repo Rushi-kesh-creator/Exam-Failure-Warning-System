@@ -1,140 +1,181 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Home
-{% endblock %}
+{% block title %}Home{% endblock %}
 
 {% block content %}
+<div class="{% if not current_user.is_authenticated %}container-xl px-3 px-md-4 py-4 py-lg-5{% endif %}">
 
-<div class="aiews-hero text-center">
+    <!-- Hero Section -->
+    <div class="classroom-banner p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+            <div class="col-lg-7">
+                <span class="ed-badge mb-3" style="background: rgba(6, 182, 212, 0.2); color: #a5f3fc; border: 1px solid rgba(103, 232, 249, 0.35);">
+                    <i class="bi bi-stars"></i> Machine Learning Academic Intelligence
+                </span>
 
-    <div class="aiews-hero-icon">
-        <i class="bi bi-mortarboard-fill"></i>
+                <h1 class="fw-bold text-white mb-3" style="font-size: clamp(1.85rem, 3.6vw, 2.75rem); letter-spacing: -0.03em; line-height: 1.15;">
+                    Predict exam risk early. Support every student in time.
+                </h1>
+
+                <p class="mb-4" style="color: rgba(255, 255, 255, 0.78); font-size: 1.02rem; max-width: 560px;">
+                    AI Exam Failure Warning System combines attendance, internal assessments, and CGPA with machine learning to identify at-risk students — paired with an interactive 3D Visual Learning Classroom.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'faculty' %}
+                            <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-cyan btn-lg">
+                                <i class="bi bi-grid-1x2 me-2"></i>Go to Faculty Dashboard
+                            </a>
+                            <a href="{{ url_for('analytics') }}" class="btn btn-outline-light btn-lg">
+                                <i class="bi bi-bar-chart-line me-2"></i>View Analytics
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('student_dashboard') }}" class="btn btn-cyan btn-lg">
+                                <i class="bi bi-grid-1x2 me-2"></i>Go to My Dashboard
+                            </a>
+                            <a href="{{ url_for('visual_classroom') }}" class="btn btn-outline-light btn-lg">
+                                <i class="bi bi-box me-2"></i>Enter Visual Classroom
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login_page') }}" class="btn btn-cyan btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+                        </a>
+                        <a href="{{ url_for('register_page') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-person-plus me-2"></i>Register Faculty
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="p-3 p-md-4 rounded-4" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="small fw-semibold text-white-50 text-uppercase" style="letter-spacing: 0.06em;">Platform Modules</span>
+                        <span class="ed-badge" style="background: rgba(22, 163, 74, 0.25); color: #86efac;">
+                            <i class="bi bi-check-circle-fill"></i> Ready
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background: rgba(255,255,255,0.06);">
+                            <span class="stat-icon" style="background: rgba(37, 99, 235, 0.35); color: #bfdbfe; width: 36px; height: 36px;">
+                                <i class="bi bi-cpu"></i>
+                            </span>
+                            <div>
+                                <div class="small fw-semibold text-white">ML Risk Prediction Engine</div>
+                                <div style="font-size: 0.74rem; color: rgba(255,255,255,0.62);">PASS / FAIL classification &amp; confidence score</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background: rgba(255,255,255,0.06);">
+                            <span class="stat-icon" style="background: rgba(220, 38, 38, 0.3); color: #fecaca; width: 36px; height: 36px;">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </span>
+                            <div>
+                                <div class="small fw-semibold text-white">High-Risk Early Alerts</div>
+                                <div style="font-size: 0.74rem; color: rgba(255,255,255,0.62);">Flag struggling students before final exams</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 p-2 rounded-3" style="background: rgba(255,255,255,0.06);">
+                            <span class="stat-icon" style="background: rgba(6, 182, 212, 0.3); color: #a5f3fc; width: 36px; height: 36px;">
+                                <i class="bi bi-box"></i>
+                            </span>
+                            <div>
+                                <div class="small fw-semibold text-white">AI Visual Learning Classroom</div>
+                                <div style="font-size: 0.74rem; color: rgba(255,255,255,0.62);">3D simulations, AI tutor &amp; voice narration</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <h1 class="fw-bold mt-4">
-        AI Exam Failure Warning System
-    </h1>
+    <!-- Feature Grid -->
+    <div class="row g-3 g-md-4 mb-4">
+        <div class="col-md-4">
+            <div class="ed-card ed-card-hover p-4 h-100">
+                <div class="stat-icon stat-icon-primary mb-3">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h5 class="fw-bold text-navy mb-2" style="font-size: 1.05rem;">Early Prediction</h5>
+                <p class="text-muted small mb-0">
+                    Analyze internal marks, attendance percentage, and CGPA with machine learning to detect potential exam failures early.
+                </p>
+            </div>
+        </div>
 
-    <p class="lead text-muted mx-auto" style="max-width: 560px;">
-        Predict students at risk of failing exams using Machine Learning.
-    </p>
+        <div class="col-md-4">
+            <div class="ed-card ed-card-hover p-4 h-100">
+                <div class="stat-icon stat-icon-cyan mb-3">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
+                <h5 class="fw-bold text-navy mb-2" style="font-size: 1.05rem;">Data-Driven Insight</h5>
+                <p class="text-muted small mb-0">
+                    Track assignments, mid-term exams, and subject-wise attendance in structured dashboards built for both faculty and students.
+                </p>
+            </div>
+        </div>
 
-    <hr class="mx-auto my-4" style="max-width: 120px; opacity: 0.25;">
-
-    <div class="d-flex justify-content-center flex-wrap gap-3 mt-3">
-
-        <a href="{{ url_for('register_page') }}"
-           class="btn btn-primary btn-lg px-4">
-            <i class="bi bi-person-plus-fill me-2"></i>
-            Register Faculty
-        </a>
-
-        <a href="{{ url_for('login_page') }}"
-           class="btn btn-outline-primary btn-lg px-4">
-            <i class="bi bi-box-arrow-in-right me-2"></i>
-            Login
-        </a>
-
+        <div class="col-md-4">
+            <div class="ed-card ed-card-hover p-4 h-100">
+                <div class="stat-icon stat-icon-success mb-3">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5 class="fw-bold text-navy mb-2" style="font-size: 1.05rem;">Actionable Faculty Support</h5>
+                <p class="text-muted small mb-0">
+                    Monitor high-risk rosters, inspect prediction history, visualize PASS/FAIL distributions, and export CSV reports in one click.
+                </p>
+            </div>
+        </div>
     </div>
 
-    <!-- Feature Highlights -->
-
-    <div class="row g-4 mt-5 justify-content-center">
-
-        <div class="col-md-4">
-            <div class="card h-100 aiews-highlight-card">
-                <div class="card-body text-center">
-                    <div class="aiews-highlight-icon">
-                        <i class="bi bi-graph-up-arrow"></i>
-                    </div>
-                    <h5 class="mt-3 fw-bold">
-                        Early Prediction
-                    </h5>
-                    <p class="text-muted mb-0 small">
-                        Identify at-risk students before it's too late.
+    <!-- Role Split Cards -->
+    <div class="row g-3 g-md-4">
+        <div class="col-md-6">
+            <div class="ed-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="ed-badge ed-badge-primary mb-2">
+                        <i class="bi bi-shield-check"></i> For Faculty
+                    </span>
+                    <h5 class="fw-bold text-navy mb-2">Academic Analytics Command Center</h5>
+                    <p class="text-muted small mb-3">
+                        Manage student profiles, record subject marks and attendance, run AI failure predictions, review high-risk students, and export reports.
                     </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('register_page') }}" class="btn btn-primary btn-sm">
+                        Register Faculty
+                    </a>
+                    <a href="{{ url_for('login_page') }}" class="btn btn-outline-secondary btn-sm">
+                        Faculty Sign In
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 aiews-highlight-card">
-                <div class="card-body text-center">
-                    <div class="aiews-highlight-icon">
-                        <i class="bi bi-clipboard-data-fill"></i>
-                    </div>
-                    <h5 class="mt-3 fw-bold">
-                        Data-Driven Insight
-                    </h5>
-                    <p class="text-muted mb-0 small">
-                        Track attendance, assignments, and mid-term performance.
+        <div class="col-md-6">
+            <div class="ed-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="ed-badge ed-badge-cyan mb-2">
+                        <i class="bi bi-mortarboard"></i> For Students
+                    </span>
+                    <h5 class="fw-bold text-navy mb-2">Personal Risk Monitor &amp; 3D Classroom</h5>
+                    <p class="text-muted small mb-3">
+                        Track your attendance and internal marks, check subject-wise failure risk predictions, and learn tough concepts in the AI Visual Classroom.
                     </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('login_page') }}" class="btn btn-navy btn-sm">
+                        Student Sign In <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 aiews-highlight-card">
-                <div class="card-body text-center">
-                    <div class="aiews-highlight-icon">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <h5 class="mt-3 fw-bold">
-                        Faculty Support
-                    </h5>
-                    <p class="text-muted mb-0 small">
-                        Empower faculty with actionable, timely warnings.
-                    </p>
-                </div>
-            </div>
-        </div>
-
     </div>
 
 </div>
-
-<style>
-
-    .aiews-hero {
-        padding: 3rem 1rem 2rem 1rem;
-    }
-
-    .aiews-hero-icon {
-        width: 88px;
-        height: 88px;
-        border-radius: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
-        color: #fff;
-        font-size: 2.4rem;
-        box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
-    }
-
-    .aiews-highlight-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .aiews-highlight-card:hover {
-        transform: translateY(-4px);
-    }
-
-    .aiews-highlight-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.1));
-        color: var(--aiews-blue);
-        font-size: 1.4rem;
-    }
-
-</style>
-
 {% endblock %}

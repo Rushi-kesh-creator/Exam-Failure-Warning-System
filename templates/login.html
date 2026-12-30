@@ -1,82 +1,125 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Faculty Login
-{% endblock %}
+{% block title %}User Login{% endblock %}
 
 {% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
 
-<div class="row justify-content-center mt-4">
+        <!-- Left Brand Panel -->
+        <div class="auth-side d-none d-md-flex">
+            <div class="position-relative" style="z-index: 1;">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <span class="sidebar-logo">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                    <span class="fw-bold fs-6">EduGuard AI</span>
+                </div>
 
-    <div class="col-md-6 col-lg-5">
+                <h3 class="fw-bold mb-3" style="letter-spacing: -0.02em;">
+                    Welcome back to your academic portal.
+                </h3>
+                <p class="small mb-4" style="color: rgba(255,255,255,0.72);">
+                    Sign in to access AI-powered exam failure predictions, performance analytics, and interactive 3D learning tools.
+                </p>
 
-        <!-- Page Header -->
-        <div class="text-center mb-4">
-            <div class="aiews-auth-icon">
-                <i class="bi bi-box-arrow-in-right"></i>
+                <div class="auth-feature">
+                    <span class="auth-feature-icon"><i class="bi bi-cpu"></i></span>
+                    <div>
+                        <div class="small fw-semibold">ML Risk Predictions</div>
+                        <div style="font-size: 0.76rem; color: rgba(255,255,255,0.62);">Real-time PASS / FAIL risk estimation</div>
+                    </div>
+                </div>
+
+                <div class="auth-feature">
+                    <span class="auth-feature-icon"><i class="bi bi-bar-chart-line"></i></span>
+                    <div>
+                        <div class="small fw-semibold">Performance Analytics</div>
+                        <div style="font-size: 0.76rem; color: rgba(255,255,255,0.62);">Attendance, internal marks &amp; CGPA insights</div>
+                    </div>
+                </div>
+
+                <div class="auth-feature mb-0">
+                    <span class="auth-feature-icon"><i class="bi bi-box"></i></span>
+                    <div>
+                        <div class="small fw-semibold">AI Visual Classroom</div>
+                        <div style="font-size: 0.76rem; color: rgba(255,255,255,0.62);">Interactive 3D models with voice explanations</div>
+                    </div>
+                </div>
             </div>
-            <h3 class="fw-bold mt-3 mb-1">
-                Faculty Login
-            </h3>
-            <p class="text-muted mb-0">
-                Sign in to access your dashboard
-            </p>
+
+            <div class="small position-relative pt-4" style="color: rgba(255,255,255,0.5); z-index: 1;">
+                AI Exam Failure Warning System
+            </div>
         </div>
 
-        <div class="card shadow-sm">
-
-            <div class="card-body p-4">
-
-                <form method="POST">
-
-                    {{ form.hidden_tag() }}
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-person me-1 text-primary"></i>
-                            {{ form.username.label.text }}
-                        </label>
-                        {{ form.username(class="form-control", placeholder="Enter Username") }}
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            <i class="bi bi-lock me-1 text-primary"></i>
-                            {{ form.password.label.text }}
-                        </label>
-                        {{ form.password(class="form-control", placeholder="Enter Password") }}
-                    </div>
-
-                    <div class="d-grid mt-4">
-                        {{ form.submit(class="btn btn-primary btn-lg") }}
-                    </div>
-
-                </form>
-
+        <!-- Right Form Panel -->
+        <div class="auth-body">
+            <div class="mb-4">
+                <span class="ed-badge ed-badge-primary mb-2">
+                    <i class="bi bi-shield-lock"></i> Portal Sign In
+                </span>
+                <h2 class="fw-bold text-navy mb-1" style="font-size: 1.5rem; letter-spacing: -0.02em;">
+                    User Login
+                </h2>
+                <p class="text-muted small mb-0">
+                    Sign in as Faculty or Student to access your dashboard.
+                </p>
             </div>
 
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.username.id }}">
+                        Username / Roll Number
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Enter username or roll number") }}
+                    </div>
+                    {% for error in form.username.errors %}
+                        <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.password.id }}">
+                        Password
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password") }}
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-toggle-password="{{ form.password.id }}"
+                                aria-label="Toggle password visibility">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    {% for error in form.password.errors %}
+                        <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-grid mt-4">
+                    {{ form.submit(class="btn btn-primary btn-lg") }}
+                </div>
+            </form>
+
+            <div class="mt-4 p-3 rounded-3 border" style="background: var(--ed-bg); border-color: var(--ed-border) !important;">
+                <div class="small text-muted">
+                    <div class="mb-1"><i class="bi bi-person-check text-primary me-1"></i><strong>Faculty:</strong> Use your registered username &amp; password.</div>
+                    <div><i class="bi bi-mortarboard text-info me-1"></i><strong>Students:</strong> Use your roll number &amp; assigned password.</div>
+                </div>
+            </div>
+
+            <div class="text-center mt-3 small text-muted">
+                New faculty member?
+                <a href="{{ url_for('register_page') }}" class="fw-semibold text-decoration-none">Create an account</a>
+            </div>
         </div>
 
     </div>
-
 </div>
-
-<style>
-
-    .aiews-auth-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
-        color: #fff;
-        font-size: 1.7rem;
-        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
-    }
-
-</style>
-
 {% endblock %}

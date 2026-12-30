@@ -1,114 +1,214 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Prediction History
-{% endblock %}
+{% block title %}Prediction History{% endblock %}
 
 {% block content %}
+{% set counts = namespace(pass_c=0, fail_c=0, high_c=0) %}
+{% for p in predictions %}
+    {% if p.predicted_result == 'PASS' %}{% set counts.pass_c = counts.pass_c + 1 %}{% endif %}
+    {% if p.predicted_result == 'FAIL' %}{% set counts.fail_c = counts.fail_c + 1 %}{% endif %}
+    {% if p.risk_level == 'HIGH' %}{% set counts.high_c = counts.high_c + 1 %}{% endif %}
+{% endfor %}
 
 <!-- Page Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <div class="aiews-page-icon">
-        <i class="bi bi-graph-up-arrow"></i>
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon">
+            <i class="bi bi-clock-history"></i>
+        </span>
+        <div>
+            <h1 class="page-title">Prediction History</h1>
+            <p class="page-subtitle">Complete log of AI-generated exam risk predictions</p>
+        </div>
     </div>
-    <div>
-        <h2 class="mb-0 fw-bold">
-            Prediction History
-        </h2>
-        <p class="text-muted mb-0">
-            Full log of AI-generated exam risk predictions
-        </p>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('analytics') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+            <i class="bi bi-bar-chart-line me-1"></i>Analytics
+        </a>
+        <a href="{{ url_for('export_predictions') }}" class="btn btn-primary btn-sm px-3 py-2">
+            <i class="bi bi-download me-1"></i>Export CSV
+        </a>
     </div>
 </div>
 
-<div class="card shadow-sm">
+<!-- Summary Pills Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card py-3">
+            <div class="stat-label">Total</div>
+            <div class="stat-value fs-4">{{ predictions|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card py-3">
+            <div class="stat-label">PASS</div>
+            <div class="stat-value fs-4 text-success">{{ counts.pass_c }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card py-3">
+            <div class="stat-label">FAIL</div>
+            <div class="stat-value fs-4 text-danger">{{ counts.fail_c }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card py-3">
+            <div class="stat-label">High Risk</div>
+            <div class="stat-value fs-4 text-warning">{{ counts.high_c }}</div>
+        </div>
+    </div>
+</div>
 
-    <div class="card-header aiews-form-header">
-        <h5 class="mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-table"></i>
-            All Predictions
-        </h5>
+<!-- Predictions Table Card -->
+<div class="ed-card">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="filter-pills" id="predictionFilters">
+            <button type="button" class="filter-pill active" data-filter="ALL">All ({{ predictions|length }})</button>
+            <button type="button" class="filter-pill" data-filter="PASS">PASS ({{ counts.pass_c }})</button>
+            <button type="button" class="filter-pill" data-filter="FAIL">FAIL ({{ counts.fail_c }})</button>
+            <button type="button" class="filter-pill" data-filter="HIGH">High Risk ({{ counts.high_c }})</button>
+        </div>
+
+        <div class="input-group input-group-sm" style="max-width: 280px;">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text"
+                   id="predictionSearch"
+                   class="form-control border-start-0"
+                   placeholder="Search student, roll no, subject...">
+        </div>
     </div>
 
-    <div class="card-body p-0">
-
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0">
+    {% if predictions %}
+        <div class="ed-table-wrap">
+            <table class="ed-table" id="predictionsTable">
                 <thead>
                     <tr>
-                        <th class="ps-4">
-                            Student
-                        </th>
-                        <th>
-                            Roll No
-                        </th>
-                        <th>
-                            Subject
-                        </th>
-                        <th>
-                            Result
-                        </th>
-                        <th>
-                            Risk Level
-                        </th>
-                        <th class="pe-4">
-                            Confidence
-                        </th>
+                        <th class="cell-primary">Student</th>
+                        <th>Roll No</th>
+                        <th>Subject</th>
+                        <th>Result</th>
+                        <th>Risk Level</th>
+                        <th class="cell-end">Confidence</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for p in predictions %}
-                    <tr>
-                        <td class="ps-4 fw-semibold">
-                            {{ p.student.name }}
-                        </td>
-                        <td>
-                            {{ p.student.roll_no }}
-                        </td>
-                        <td>
-                            {{ p.subject.subject_name }}
-                        </td>
-                        <td>
-                            {{ p.predicted_result }}
-                        </td>
-                        <td>
-                            {{ p.risk_level }}
-                        </td>
-                        <td class="pe-4">
-                            {{ p.confidence }}
-                        </td>
-                    </tr>
+                        <tr data-result="{{ p.predicted_result }}"
+                            data-risk="{{ p.risk_level }}"
+                            data-search="{{ (p.student.name ~ ' ' ~ p.student.roll_no ~ ' ' ~ p.subject.subject_name)|lower }}">
+                            <td class="cell-primary">
+                                <div class="student-cell">
+                                    <span class="student-avatar {{ 'student-avatar-danger' if p.risk_level == 'HIGH' else '' }}">
+                                        {{ p.student.name[0] if p.student.name else 'S' }}
+                                    </span>
+                                    <span class="fw-semibold text-navy">{{ p.student.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="mono-chip">{{ p.student.roll_no }}</span>
+                            </td>
+                            <td>{{ p.subject.subject_name }}</td>
+                            <td>
+                                {% if p.predicted_result == 'PASS' %}
+                                    <span class="ed-badge ed-badge-success">
+                                        <i class="bi bi-check-circle-fill"></i> PASS
+                                    </span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-danger">
+                                        <i class="bi bi-x-circle-fill"></i> FAIL
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.risk_level == 'HIGH' %}
+                                    <span class="ed-badge ed-badge-danger">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> HIGH
+                                    </span>
+                                {% elif p.risk_level == 'MEDIUM' %}
+                                    <span class="ed-badge ed-badge-warning">
+                                        <i class="bi bi-exclamation-circle-fill"></i> MEDIUM
+                                    </span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-success">
+                                        <i class="bi bi-shield-check"></i> LOW
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="cell-end">
+                                <div class="d-flex align-items-center gap-2" style="min-width: 130px;">
+                                    <div class="ed-progress flex-grow-1">
+                                        <div class="ed-progress-bar"
+                                             style="width: {{ p.confidence or 0 }}%; background-color: {{ '#16a34a' if p.predicted_result == 'PASS' else '#dc2626' }};"></div>
+                                    </div>
+                                    <span class="small fw-semibold tabular-nums">{{ p.confidence }}%</span>
+                                </div>
+                            </td>
+                        </tr>
                     {% endfor %}
                 </tbody>
             </table>
-
         </div>
-
-    </div>
-
+        <div id="predictionsNoMatch" class="empty-state py-4 d-none">
+            <div class="empty-state-icon"><i class="bi bi-funnel"></i></div>
+            <div class="empty-state-title">No predictions match your filter</div>
+            <p class="empty-state-text">Try switching filters or clearing the search box.</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-cpu"></i></div>
+            <div class="empty-state-title">No predictions recorded yet</div>
+            <p class="empty-state-text mb-3">Visit Subject Records to evaluate student performance using the AI model.</p>
+            <a href="{{ url_for('subject_records') }}" class="btn btn-primary btn-sm">
+                Go to Subject Records
+            </a>
+        </div>
+    {% endif %}
 </div>
+{% endblock %}
 
-<style>
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('predictionSearch');
+    const filterButtons = document.querySelectorAll('#predictionFilters .filter-pill');
+    const rows = document.querySelectorAll('#predictionsTable tbody tr');
+    const noMatch = document.getElementById('predictionsNoMatch');
+    if (!rows.length) return;
 
-    .aiews-page-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
-        color: #fff;
-        font-size: 1.4rem;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        flex-shrink: 0;
+    let activeFilter = 'ALL';
+
+    function applyFilters() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach(function (row) {
+            const matchesSearch = !q || (row.dataset.search || '').includes(q);
+            let matchesFilter = true;
+            if (activeFilter === 'PASS') matchesFilter = row.dataset.result === 'PASS';
+            else if (activeFilter === 'FAIL') matchesFilter = row.dataset.result === 'FAIL';
+            else if (activeFilter === 'HIGH') matchesFilter = row.dataset.risk === 'HIGH';
+
+            const show = matchesSearch && matchesFilter;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (noMatch) noMatch.classList.toggle('d-none', visible > 0);
     }
 
-    .aiews-form-header {
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
-    }
+    filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter || 'ALL';
+            applyFilters();
+        });
+    });
 
-</style>
-
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+});
+</script>
 {% endblock %}

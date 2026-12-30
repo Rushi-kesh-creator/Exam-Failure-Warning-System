@@ -1,499 +1,448 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Faculty Dashboard
-{% endblock %}
+{% block title %}Faculty Dashboard{% endblock %}
 
 {% block content %}
+{% set total_pf = pass_count + fail_count %}
+{% set pass_rate = ((pass_count / total_pf) * 100)|round(1) if total_pf > 0 else 0 %}
 
-<!-- Page Header -->
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
-
-    <div class="d-flex align-items-center gap-3">
-        <div class="aiews-page-icon">
-            <i class="bi bi-speedometer2"></i>
-        </div>
+<!-- Welcome Header -->
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon page-icon-navy">
+            <i class="bi bi-grid-1x2-fill"></i>
+        </span>
         <div>
-            <h2 class="mb-0 fw-bold">
-                Faculty Dashboard
-            </h2>
-            <p class="text-muted mb-0">
-                Welcome, <strong>{{ current_user.username }}</strong>
+            <h1 class="page-title">Faculty Dashboard</h1>
+            <p class="page-subtitle">
+                Welcome back, <strong class="text-navy">{{ current_user.username }}</strong> · Academic performance &amp; AI risk overview
             </p>
         </div>
     </div>
 
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('export_predictions') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+            <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+        <a href="{{ url_for('subject_records') }}" class="btn btn-primary btn-sm px-3 py-2">
+            <i class="bi bi-clipboard-data me-1"></i>Subject Records
+        </a>
+    </div>
 </div>
 
-<!-- Statistics Cards -->
-
-<div class="row g-4 mb-4">
-
-    <div class="col-md-3 col-sm-6">
-        <div class="card aiews-stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="aiews-stat-icon aiews-stat-icon-primary">
-                        <i class="bi bi-mortarboard-fill"></i>
-                    </div>
-                    <div>
-                        <p class="aiews-stat-label mb-1">
-                            Total Students
-                        </p>
-                        <h2 class="mb-0 fw-bold">
-                            {{ total_students }}
-                        </h2>
-                    </div>
-                </div>
+<!-- High-Risk Banner (only when high-risk students exist) -->
+{% if high_risk_students > 0 %}
+<div class="ed-card p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
+     style="background: #fef2f2; border-color: #fecaca; border-left: 4px solid #dc2626;">
+    <div class="d-flex align-items-center gap-3">
+        <span class="stat-icon stat-icon-danger" style="width: 40px; height: 40px;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+        <div>
+            <div class="fw-bold" style="color: #991b1b;">
+                {{ high_risk_students }} High-Risk Prediction{{ 's' if high_risk_students != 1 else '' }} Require Attention
+            </div>
+            <div class="small" style="color: #b91c1c;">
+                Review flagged students early to schedule mentoring or academic support.
             </div>
         </div>
     </div>
-
-    <div class="col-md-3 col-sm-6">
-        <div class="card aiews-stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="aiews-stat-icon aiews-stat-icon-success">
-                        <i class="bi bi-journal-bookmark-fill"></i>
-                    </div>
-                    <div>
-                        <p class="aiews-stat-label mb-1">
-                            Total Subjects
-                        </p>
-                        <h2 class="mb-0 fw-bold">
-                            {{ total_subjects }}
-                        </h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 col-sm-6">
-        <div class="card aiews-stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="aiews-stat-icon aiews-stat-icon-warning">
-                        <i class="bi bi-robot"></i>
-                    </div>
-                    <div>
-                        <p class="aiews-stat-label mb-1">
-                            Predictions
-                        </p>
-                        <h2 class="mb-0 fw-bold">
-                            {{ total_predictions }}
-                        </h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 col-sm-6">
-        <div class="card aiews-stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="aiews-stat-icon aiews-stat-icon-danger">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                    </div>
-                    <div>
-                        <p class="aiews-stat-label mb-1">
-                            High Risk
-                        </p>
-                        <h2 class="mb-0 fw-bold">
-                            {{ high_risk_students }}
-                        </h2>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <a href="{{ url_for('high_risk_students') }}" class="btn btn-danger btn-sm px-3">
+        View High-Risk List <i class="bi bi-arrow-right ms-1"></i>
+    </a>
 </div>
+{% endif %}
 
-<!-- Feature Cards -->
+<!-- KPI Statistics Cards -->
+<div class="row g-3 g-md-4 mb-4">
 
-<p class="text-uppercase text-muted small fw-bold mb-3">
-    Quick Actions
-</p>
-
-<div class="row g-4 mb-4">
-
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-success">
-                    <i class="bi bi-person-plus-fill"></i>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-value">{{ total_students }}</div>
                 </div>
-                <h5 class="mt-3">
-                    Add Student
-                </h5>
-                <a href="{{ url_for('create_student') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-primary">
+                <span class="stat-icon stat-icon-primary">
                     <i class="bi bi-people-fill"></i>
-                </div>
-                <h5 class="mt-3">
-                    View Students
-                </h5>
-                <a href="{{ url_for('students_page') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
+                </span>
+            </div>
+            <div class="stat-meta">
+                <span>Registered profiles</span>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-info">
-                    <i class="bi bi-book-fill"></i>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">Total Subjects</div>
+                    <div class="stat-value">{{ total_subjects }}</div>
                 </div>
-                <h5 class="mt-3">
-                    Add Subject
-                </h5>
-                <a href="{{ url_for('create_subject') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
+                <span class="stat-icon stat-icon-cyan">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </span>
+            </div>
+            <div class="stat-meta d-flex justify-content-between">
+                <span>Active courses</span>
+                <a href="{{ url_for('subject_records') }}" class="text-decoration-none fw-semibold">Records →</a>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-warning">
-                    <i class="bi bi-journal-plus"></i>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">PASS Predictions</div>
+                    <div class="stat-value" style="color: var(--ed-success);">{{ pass_count }}</div>
                 </div>
-                <h5 class="mt-3">
-                    Add Subject Marks
-                </h5>
-                <a href="{{ url_for('add_subject') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
+                <span class="stat-icon stat-icon-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </span>
+            </div>
+            <div class="stat-meta">
+                <div class="ed-progress mb-1">
+                    <div class="ed-progress-bar" style="width: {{ pass_rate }}%; background-color: var(--ed-success);"></div>
+                </div>
+                <span>{{ pass_rate }}% of {{ total_predictions }} prediction{{ 's' if total_predictions != 1 else '' }}</span>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-secondary">
-                    <i class="bi bi-clipboard-data-fill"></i>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-label">FAIL Predictions</div>
+                    <div class="stat-value" style="color: var(--ed-danger);">{{ fail_count }}</div>
                 </div>
-                <h5 class="mt-3">
-                    Subject Records
-                </h5>
-                <a href="{{ url_for('subject_records') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
+                <span class="stat-icon stat-icon-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </span>
             </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-dark">
-                    <i class="bi bi-graph-up-arrow"></i>
-                </div>
-                <h5 class="mt-3">
-                    Prediction History
-                </h5>
-                <a href="{{ url_for('predictions_page') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card aiews-feature-card h-100">
-            <div class="card-body text-center">
-                <div class="aiews-feature-icon aiews-feature-icon-danger">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-                <h5 class="mt-3">
-                    High Risk Students
-                </h5>
-                <a href="{{ url_for('high_risk_students') }}"
-                   class="btn btn-primary">
-                    Open
-                </a>
+            <div class="stat-meta d-flex justify-content-between">
+                <span>{{ high_risk_students }} high-risk flagged</span>
+                <a href="{{ url_for('high_risk_students') }}" class="text-decoration-none fw-semibold text-danger">Review →</a>
             </div>
         </div>
     </div>
 
 </div>
 
-<!-- Recent Predictions -->
+<!-- Analytics Row -->
+<div class="row g-3 g-md-4 mb-4">
 
-<div class="card shadow-sm mt-5">
-
-    <div class="card-header aiews-form-header">
-        <h5 class="mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-clock-history"></i>
-            Recent Predictions
-        </h5>
+    <!-- PASS vs FAIL Distribution Chart -->
+    <div class="col-lg-5">
+        <div class="ed-card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pie-chart-fill text-primary"></i>
+                    <span>PASS vs FAIL Distribution</span>
+                </div>
+                <a href="{{ url_for('analytics') }}" class="small text-decoration-none fw-semibold">Full View →</a>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                {% if total_pf > 0 %}
+                    <div class="chart-box-donut">
+                        <canvas id="resultChart"></canvas>
+                    </div>
+                    <div class="row g-2 mt-3 text-center">
+                        <div class="col-6">
+                            <div class="p-2 rounded-3" style="background: var(--ed-success-soft);">
+                                <div class="small text-muted fw-medium">PASS</div>
+                                <div class="fw-bold fs-5 text-success tabular-nums">{{ pass_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3" style="background: var(--ed-danger-soft);">
+                                <div class="small text-muted fw-medium">FAIL</div>
+                                <div class="fw-bold fs-5 text-danger tabular-nums">{{ fail_count }}</div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <div class="empty-state-icon"><i class="bi bi-pie-chart"></i></div>
+                        <div class="empty-state-title">No predictions yet</div>
+                        <p class="empty-state-text">Run predictions from Subject Records to visualize PASS vs FAIL trends.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
-    <div class="card-body p-0">
+    <!-- System Summary Overview Chart -->
+    <div class="col-lg-7">
+        <div class="ed-card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-bar-chart-line-fill text-primary"></i>
+                    <span>Academic Overview Metrics</span>
+                </div>
+                <span class="ed-badge ed-badge-neutral">{{ total_predictions }} Total Predictions</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-box" style="height: 280px;">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        <div class="table-responsive">
+</div>
 
-            <table class="table table-hover align-middle mb-0">
+<!-- Quick Actions -->
+<div class="section-label">Quick Actions</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
 
+    <div class="col">
+        <a href="{{ url_for('subject_records') }}" class="action-tile">
+            <span class="action-tile-icon stat-icon-navy"><i class="bi bi-clipboard-data-fill"></i></span>
+            <div>
+                <div class="action-tile-title">Subject Records</div>
+                <div class="action-tile-desc">Run AI predictions</div>
+            </div>
+            <i class="bi bi-chevron-right action-tile-arrow"></i>
+        </a>
+    </div>
+
+    <div class="col">
+        <a href="{{ url_for('predictions_page') }}" class="action-tile">
+            <span class="action-tile-icon stat-icon-primary"><i class="bi bi-clock-history"></i></span>
+            <div>
+                <div class="action-tile-title">View Predictions</div>
+                <div class="action-tile-desc">Full prediction history</div>
+            </div>
+            <i class="bi bi-chevron-right action-tile-arrow"></i>
+        </a>
+    </div>
+
+    <div class="col">
+        <a href="{{ url_for('high_risk_students') }}" class="action-tile">
+            <span class="action-tile-icon stat-icon-danger"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div>
+                <div class="action-tile-title">High-Risk Students</div>
+                <div class="action-tile-desc">Students needing help</div>
+            </div>
+            <i class="bi bi-chevron-right action-tile-arrow"></i>
+        </a>
+    </div>
+
+    <div class="col">
+        <a href="{{ url_for('analytics') }}" class="action-tile">
+            <span class="action-tile-icon stat-icon-cyan"><i class="bi bi-bar-chart-line-fill"></i></span>
+            <div>
+                <div class="action-tile-title">View Analytics</div>
+                <div class="action-tile-desc">Charts &amp; pass rates</div>
+            </div>
+            <i class="bi bi-chevron-right action-tile-arrow"></i>
+        </a>
+    </div>
+
+    <div class="col">
+        <a href="{{ url_for('export_predictions') }}" class="action-tile">
+            <span class="action-tile-icon stat-icon-success"><i class="bi bi-download"></i></span>
+            <div>
+                <div class="action-tile-title">Export CSV</div>
+                <div class="action-tile-desc">Download predictions</div>
+            </div>
+            <i class="bi bi-chevron-right action-tile-arrow"></i>
+        </a>
+    </div>
+
+</div>
+
+<!-- Recent Predictions Table -->
+<div class="ed-card">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history text-primary"></i>
+            <span>Recent Predictions</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('export_predictions') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </a>
+            <a href="{{ url_for('predictions_page') }}" class="btn btn-primary btn-sm">
+                View All
+            </a>
+        </div>
+    </div>
+
+    {% if recent_predictions %}
+        <div class="ed-table-wrap">
+            <table class="ed-table">
                 <thead>
                     <tr>
-                        <th class="ps-4">
-                            Student
-                        </th>
-                        <th>
-                            Subject
-                        </th>
-                        <th class="pe-4">
-                            Result
-                        </th>
+                        <th class="cell-primary">Student</th>
+                        <th>Roll No</th>
+                        <th>Subject</th>
+                        <th>Result</th>
+                        <th>Risk Level</th>
+                        <th class="cell-end">Confidence</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for p in recent_predictions %}
-                    <tr>
-                        <td class="ps-4">
-                            {{ p.student.name }}
-                        </td>
-                        <td>
-                            {{ p.subject.subject_name }}
-                        </td>
-                        <td class="pe-4">
-                            {% if p.predicted_result == "FAIL" %}
-                                <span class="badge bg-danger">
-                                    <i class="bi bi-x-circle-fill me-1"></i>
-                                    FAIL
-                                </span>
-                            {% else %}
-                                <span class="badge bg-success">
-                                    <i class="bi bi-check-circle-fill me-1"></i>
-                                    PASS
-                                </span>
-                            {% endif %}
-                        </td>
-                    </tr>
+                        <tr>
+                            <td class="cell-primary">
+                                <div class="student-cell">
+                                    <span class="student-avatar {{ 'student-avatar-danger' if p.predicted_result == 'FAIL' else '' }}">
+                                        {{ p.student.name[0] if p.student.name else 'S' }}
+                                    </span>
+                                    <span class="fw-semibold text-navy">{{ p.student.name }}</span>
+                                </div>
+                            </td>
+                            <td><span class="mono-chip">{{ p.student.roll_no }}</span></td>
+                            <td>{{ p.subject.subject_name }}</td>
+                            <td>
+                                {% if p.predicted_result == "FAIL" %}
+                                    <span class="ed-badge ed-badge-danger">
+                                        <i class="bi bi-x-circle-fill"></i> FAIL
+                                    </span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-success">
+                                        <i class="bi bi-check-circle-fill"></i> PASS
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.risk_level == "HIGH" %}
+                                    <span class="ed-badge ed-badge-danger">HIGH RISK</span>
+                                {% elif p.risk_level == "MEDIUM" %}
+                                    <span class="ed-badge ed-badge-warning">MEDIUM</span>
+                                {% else %}
+                                    <span class="ed-badge ed-badge-success">LOW</span>
+                                {% endif %}
+                            </td>
+                            <td class="cell-end">
+                                <div class="d-flex align-items-center gap-2" style="min-width: 120px;">
+                                    <div class="ed-progress flex-grow-1">
+                                        <div class="ed-progress-bar"
+                                             style="width: {{ p.confidence or 0 }}%; background-color: {{ '#dc2626' if p.predicted_result == 'FAIL' else '#16a34a' }};"></div>
+                                    </div>
+                                    <span class="small fw-semibold tabular-nums">{{ p.confidence }}%</span>
+                                </div>
+                            </td>
+                        </tr>
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
-    </div>
-
-</div>
-
-<!-- Pass / Fail Analytics -->
-
-<div class="card shadow-sm mt-4">
-
-    <div class="card-header aiews-form-header">
-        <h5 class="mb-0 d-flex align-items-center gap-2">
-            <i class="bi bi-pie-chart-fill"></i>
-            Pass / Fail Analytics
-        </h5>
-    </div>
-
-    <div class="card-body text-center">
-        <div style="width:300px; height:300px; margin:auto;">
-            <canvas id="resultChart"></canvas>
+    {% else %}
+        <div class="empty-state py-4">
+            <div class="empty-state-icon"><i class="bi bi-cpu"></i></div>
+            <div class="empty-state-title">No recent predictions</div>
+            <p class="empty-state-text">Predictions will show up here once you evaluate student subject records.</p>
         </div>
-    </div>
-
+    {% endif %}
 </div>
-
-<!-- Export Button -->
-
-<div class="mt-4">
-    <a href="{{ url_for('export_predictions') }}"
-       class="btn btn-primary">
-        <i class="bi bi-download me-1"></i>
-        Export CSV
-    </a>
-</div>
-
-<!-- Logout -->
-
-<div class="text-center mt-4 mb-5">
-    <a href="{{ url_for('logout_page') }}"
-       class="btn btn-outline-danger btn-lg">
-        <i class="bi bi-box-arrow-right me-1"></i>
-        Logout
-    </a>
-</div>
-
-<style>
-
-    .aiews-page-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, var(--aiews-blue), var(--aiews-blue-light));
-        color: #fff;
-        font-size: 1.4rem;
-        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
-        flex-shrink: 0;
-    }
-
-    .aiews-form-header {
-        background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(96, 165, 250, 0.03));
-    }
-
-    .aiews-stat-card {
-        border-left: 4px solid var(--aiews-blue);
-    }
-
-    .aiews-stat-label {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--aiews-text-muted);
-        font-weight: 700;
-    }
-
-    .aiews-stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        color: #fff;
-        flex-shrink: 0;
-    }
-
-    .aiews-stat-icon-primary {
-        background: linear-gradient(135deg, #2563eb, #60a5fa);
-    }
-
-    .aiews-stat-icon-success {
-        background: linear-gradient(135deg, #16a34a, #4ade80);
-    }
-
-    .aiews-stat-icon-warning {
-        background: linear-gradient(135deg, #d97706, #fbbf24);
-    }
-
-    .aiews-stat-icon-danger {
-        background: linear-gradient(135deg, #dc2626, #f87171);
-    }
-
-    .aiews-feature-card {
-        text-align: center;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .aiews-feature-card:hover {
-        transform: translateY(-4px);
-    }
-
-    .aiews-feature-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto;
-        font-size: 1.5rem;
-        color: #fff;
-    }
-
-    .aiews-feature-icon-primary {
-        background: linear-gradient(135deg, #2563eb, #60a5fa);
-    }
-
-    .aiews-feature-icon-success {
-        background: linear-gradient(135deg, #16a34a, #4ade80);
-    }
-
-    .aiews-feature-icon-info {
-        background: linear-gradient(135deg, #0891b2, #22d3ee);
-    }
-
-    .aiews-feature-icon-warning {
-        background: linear-gradient(135deg, #d97706, #fbbf24);
-    }
-
-    .aiews-feature-icon-secondary {
-        background: linear-gradient(135deg, #475569, #94a3b8);
-    }
-
-    .aiews-feature-icon-dark {
-        background: linear-gradient(135deg, #0f172a, #334155);
-    }
-
-    .aiews-feature-icon-danger {
-        background: linear-gradient(135deg, #dc2626, #f87171);
-    }
-
-</style>
-
 {% endblock %}
 
 {% block scripts %}
-
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
 
-    const ctx = document.getElementById('resultChart');
+    const passCount = {{ pass_count }};
+    const failCount = {{ fail_count }};
 
-    new Chart(ctx, {
-        type: 'pie',
-        data: {
-            labels: ['PASS', 'FAIL'],
-            datasets: [{
-                data: [
-                    {{ pass_count }},
-                    {{ fail_count }}
-                ],
-                backgroundColor: [
-                    '#198754',
-                    '#dc3545'
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: 'top'
+    // PASS vs FAIL Doughnut Chart
+    const resultCtx = document.getElementById('resultChart');
+    if (resultCtx) {
+        new Chart(resultCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['PASS', 'FAIL'],
+                datasets: [{
+                    data: [passCount, failCount],
+                    backgroundColor: ['#16a34a', '#dc2626'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 16,
+                            font: { family: 'Inter', size: 12, weight: 600 },
+                            color: '#1e293b'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#172554',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
                 }
             }
-        }
-    });
+        });
+    }
 
+    // Overview Metrics Bar Chart
+    const overviewCtx = document.getElementById('overviewChart');
+    if (overviewCtx) {
+        new Chart(overviewCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Students', 'Subjects', 'Predictions', 'PASS', 'FAIL', 'High Risk'],
+                datasets: [{
+                    label: 'Count',
+                    data: [
+                        {{ total_students }},
+                        {{ total_subjects }},
+                        {{ total_predictions }},
+                        passCount,
+                        failCount,
+                        {{ high_risk_students }}
+                    ],
+                    backgroundColor: [
+                        '#172554',
+                        '#06b6d4',
+                        '#2563eb',
+                        '#16a34a',
+                        '#dc2626',
+                        '#f59e0b'
+                    ],
+                    borderRadius: 8,
+                    maxBarThickness: 48
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0, color: '#64748b', font: { family: 'Inter', size: 11 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.18)' }
+                    },
+                    x: {
+                        ticks: { color: '#334155', font: { family: 'Inter', size: 11, weight: 500 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#172554',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                }
+            }
+        });
+    }
 });
-
 </script>
-
 {% endblock %}
